@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spartacus AI | Chat Test</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #84cc16;
+            --primary-hover: #a3e635;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, rgba(132, 204, 22, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.1), transparent 40%),
+                        var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: min(800px, 95%);
+            height: 85vh;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            padding: 24px 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #22c55e);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #052e16;
+            font-size: 20px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 16px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #22c55e);
+            color: #052e16;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        footer {
+            padding: 24px 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .input-wrapper {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 8px 8px 8px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(132, 204, 22, 0.1);
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 16px;
+            outline: none;
+            padding: 12px 0;
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        button {
+            background: var(--primary);
+            color: #052e16;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: scale(1.02);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            margin-top: 100px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h2 {
+            color: var(--text);
+            margin-bottom: 12px;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        /* Email Card Styling */
+        .email-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 8px;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .email-header {
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .email-header-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .email-header-label {
+            color: var(--text-muted);
+            min-width: 60px;
+            font-weight: 600;
+        }
+
+        .email-subject {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 15px;
+        }
+
+        .email-body {
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">S</div>
+                <div class="logo-text">
+                    <h3 style="font-weight: 800; letter-spacing: -0.5px;">SPARTACUS AI</h3>
+                </div>
+            </div>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>AI Agent Online</span>
+            </div>
+        </header>
+
+        <div id="chat-messages">
+            <div class="empty-state">
+                <h2>Ready to help!</h2>
+                <p>Ask me anything about Spartacus Bubble Soccer bookings, pricing, or locations.</p>
+            </div>
+        </div>
+
+        <div id="typing-indicator" class="typing" style="padding-left: 32px;">Spartacus is thinking...</div>
+
+        <footer>
+            <form id="chat-form">
+                <div class="input-wrapper">
+                    <input type="text" id="user-input" placeholder="Ask a random question..." autocomplete="off">
+                    <button type="submit">
+                        <span>Send</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+            </form>
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('chat-form');
+        const input = document.getElementById('user-input');
+        const messagesContainer = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        function addMessage(text, isUser = false) {
+            const emptyState = document.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            
+            if (!isUser && text.toLowerCase().startsWith('subject:')) {
+                // Email Format
+                const firstLineEnd = text.indexOf('\n');
+                let subject = "";
+                let body = "";
+
+                if (firstLineEnd !== -1) {
+                    subject = text.substring(0, firstLineEnd).replace(/Subject:\s*/i, '').trim();
+                    body = text.substring(firstLineEnd).trim();
+                } else {
+                    // Try to split by the first sentence or just a few words if no newline
+                    const match = text.match(/Subject:\s*(.*?)(?:\!|\.|\?|\n|$)/i);
+                    subject = match ? match[1] : "Enquiry Reply";
+                    body = text.replace(/Subject:.*?\s/i, '').trim();
+                }
+
+                msgDiv.style.maxWidth = '90%';
+                msgDiv.style.padding = '0';
+                msgDiv.style.background = 'transparent';
+                msgDiv.style.border = 'none';
+
+                msgDiv.innerHTML = `
+                    <div class="email-card">
+                        <div class="email-header">
+                            <div class="email-header-row">
+                                <span class="email-header-label">From:</span>
+                                <span>Spartacus Support</span>
+                            </div>
+                            <div class="email-header-row">
+                                <span class="email-header-label">Subject:</span>
+                                <span class="email-subject">${subject}</span>
+                            </div>
+                        </div>
+                        <div class="email-body">${body}</div>
+                    </div>
+                `;
+            } else {
+                msgDiv.textContent = text;
+            }
+
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            input.value = '';
+            
+            typingIndicator.style.display = 'block';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            try {
+                const response = await fetch('/reply', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                typingIndicator.style.display = 'none';
+                
+                if (data.status === 'success') {
+                    addMessage(data.reply);
+                } else {
+                    addMessage("Sorry, I encountered an error. Please try again.");
+                }
+            } catch (error) {
+                typingIndicator.style.display = 'none';
+                addMessage("Error: Could not connect to the server.");
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>

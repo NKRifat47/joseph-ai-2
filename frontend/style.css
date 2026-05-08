@@ -1,0 +1,5 @@
+/* Custom styles for Spartacus AI Chat */
+/* Most styles are in index.html, but this is for extra overrides */
+body {
+    transition: background 0.5s ease;
+}
